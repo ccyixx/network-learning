@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>计算机学习题库</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --warning-color: #f59e0b;
+            --bg-color: #0f172a;
+            --bg-card: #1e293b;
+            --bg-hover: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: #334155;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        nav {
+            display: flex;
+            gap: 20px;
+        }
+
+        nav button {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 16px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        nav button:hover, nav button.active {
+            color: var(--primary-color);
+            background-color: var(--bg-hover);
+        }
+
+        .main-content {
+            padding: 32px 0;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .stat-card .label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .stat-card.success .number { color: var(--success-color); }
+        .stat-card.error .number { color: var(--error-color); }
+        .stat-card.warning .number { color: var(--warning-color); }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .category-card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .category-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .category-card .icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        .category-card h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .category-card p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .category-card .count {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .filter-bar select,
+        .filter-bar input {
+            padding: 10px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .filter-bar input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .question-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .question-item {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .question-item:hover {
+            border-color: var(--primary-color);
+            background-color: var(--bg-hover);
+        }
+
+        .question-item .meta {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .tag {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .tag.category { background-color: var(--primary-color); color: white; }
+        .tag.type-single { background-color: #3b82f6; color: white; }
+        .tag.type-multiple { background-color: #8b5cf6; color: white; }
+        .tag.type-judge { background-color: #ec4899; color: white; }
+        .tag.difficulty-easy { background-color: #10b981; color: white; }
+        .tag.difficulty-medium { background-color: #f59e0b; color: white; }
+        .tag.difficulty-hard { background-color: #ef4444; color: white; }
+
+        .question-item .content {
+            font-size: 16px;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .quiz-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .quiz-header .progress {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .quiz-header .progress-bar {
+            width: 200px;
+            height: 8px;
+            background-color: var(--bg-card);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .quiz-header .progress-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+            transition: width 0.3s;
+        }
+
+        .quiz-header .timer {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .quiz-card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            padding: 32px;
+            border: 1px solid var(--border-color);
+        }
+
+        .quiz-card .question-number {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .quiz-card .question-content {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .quiz-card .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .quiz-card .option {
+            padding: 16px;
+            border-radius: 8px;
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .quiz-card .option:hover {
+            border-color: var(--primary-color);
+            background-color: var(--bg-hover);
+        }
+
+        .quiz-card .option.selected {
+            border-color: var(--primary-color);
+            background-color: rgba(79, 70, 229, 0.1);
+        }
+
+        .quiz-card .option.correct {
+            border-color: var(--success-color);
+            background-color: rgba(16, 185, 129, 0.1);
+        }
+
+        .quiz-card .option.wrong {
+            border-color: var(--error-color);
+            background-color: rgba(239, 68, 68, 0.1);
+        }
+
+        .quiz-card .option .label {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--bg-hover);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .quiz-card .option.selected .label {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .quiz-card .option.correct .label {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .quiz-card .option.wrong .label {
+            background-color: var(--error-color);
+            color: white;
+        }
+
+        .quiz-card .analysis {
+            background-color: var(--bg-hover);
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .quiz-card .analysis.show {
+            display: block;
+        }
+
+        .quiz-card .analysis-title {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+        }
+
+        .quiz-card .analysis-content {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .quiz-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-primary:disabled {
+            background-color: var(--bg-hover);
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--bg-hover);
+        }
+
+        .result-card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .result-card .icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .result-card .title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .result-card .subtitle {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .result-stat {
+            padding: 20px;
+            background-color: var(--bg-hover);
+            border-radius: 8px;
+        }
+
+        .result-stat .number {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .result-stat .label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .result-stat.success .number { color: var(--success-color); }
+        .result-stat.error .number { color: var(--error-color); }
+
+        .wrong-list {
+            margin-top: 32px;
+            text-align: left;
+        }
+
+        .wrong-list h3 {
+            font-size: 18px;
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+        }
+
+        .wrong-item {
+            background-color: var(--bg-hover);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--error-color);
+        }
+
+        .wrong-item .question {
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .wrong-item .answer-info {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .level-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .level-indicator .level-name {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .level-indicator .exp-bar {
+            width: 100px;
+            height: 6px;
+            background-color: var(--bg-card);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .level-indicator .exp-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+        }
+
+        @media (max-width: 768px) {
+            header .container {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .category-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+            }
+
+            .filter-bar input {
+                min-width: 100%;
+            }
+
+            .result-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .quiz-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>💻 计算机学习题库</h1>
+            <nav>
+                <button id="nav-home" class="active">首页</button>
+                <button id="nav-questions">题库</button>
+                <button id="nav-quiz">答题</button>
+                <button id="nav-result">统计</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <div id="page-home" class="page active">
+                <div class="stats-bar">
+                    <div class="stat-card">
+                        <div class="number" id="stat-total">0</div>
+                        <div class="label">总题目数</div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="number" id="stat-correct">0</div>
+                        <div class="label">答对题数</div>
+                    </div>
+                    <div class="stat-card error">
+                        <div class="number" id="stat-wrong">0</div>
+                        <div class="label">答错题数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number" id="stat-accuracy">0%</div>
+                        <div class="label">正确率</div>
+                    </div>
+                </div>
+
+                <div class="level-indicator" style="margin-bottom: 32px;">
+                    <span>等级：</span>
+                    <span class="level-name" id="level-name">新手</span>
+                    <div class="exp-bar">
+                        <div class="exp-fill" id="exp-fill" style="width: 0%"></div>
+                    </div>
+                    <span id="exp-text">0/100 EXP</span>
+                </div>
+
+                <h2 style="margin-bottom: 20px;">题库分类</h2>
+                <div class="category-grid" id="category-grid"></div>
+            </div>
+
+            <div id="page-questions" class="page">
+                <div class="filter-bar">
+                    <select id="filter-category">
+                        <option value="all">全部分类</option>
+                    </select>
+                    <select id="filter-type">
+                        <option value="all">全部题型</option>
+                        <option value="single">单选题</option>
+                        <option value="multiple">多选题</option>
+                        <option value="judge">判断题</option>
+                    </select>
+                    <select id="filter-difficulty">
+                        <option value="all">全部难度</option>
+                        <option value="easy">简单</option>
+                        <option value="medium">中等</option>
+                        <option value="hard">困难</option>
+                    </select>
+                    <input type="text" id="search-input" placeholder="搜索题目...">
+                </div>
+                <div class="question-list" id="question-list"></div>
+            </div>
+
+            <div id="page-quiz" class="page">
+                <div class="quiz-container">
+                    <div class="quiz-header">
+                        <div class="progress">
+                            <span id="quiz-progress-text">1/10</span>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="quiz-progress-fill"></div>
+                            </div>
+                        </div>
+                        <div class="timer">⏱️ <span id="quiz-timer">00:00</span></div>
+                    </div>
+                    <div class="quiz-card" id="quiz-card"></div>
+                    <div class="quiz-actions">
+                        <button class="btn btn-secondary" id="btn-prev" disabled>上一题</button>
+                        <button class="btn btn-primary" id="btn-submit" disabled>提交答案</button>
+                        <button class="btn btn-primary" id="btn-next" style="display: none;">下一题</button>
+                        <button class="btn btn-secondary" id="btn-finish" style="display: none;">完成答题</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-result" class="page">
+                <div class="result-card">
+                    <div class="icon" id="result-icon">📊</div>
+                    <div class="title" id="result-title">答题统计</div>
+                    <div class="subtitle">查看你的学习成果</div>
+                    
+                    <div class="result-stats">
+                        <div class="result-stat">
+                            <div class="number" id="result-total">0</div>
+                            <div class="label">总答题数</div>
+                        </div>
+                        <div class="result-stat success">
+                            <div class="number" id="result-correct">0</div>
+                            <div class="label">答对题数</div>
+                        </div>
+                        <div class="result-stat error">
+                            <div class="number" id="result-wrong">0</div>
+                            <div class="label">答错题数</div>
+                        </div>
+                    </div>
+
+                    <div class="level-indicator" style="justify-content: center; margin-bottom: 24px;">
+                        <span>当前等级：</span>
+                        <span class="level-name" id="result-level">新手</span>
+                        <div class="exp-bar">
+                            <div class="exp-fill" id="result-exp-fill" style="width: 0%"></div>
+                        </div>
+                        <span id="result-exp-text">0/100 EXP</span>
+                    </div>
+
+                    <button class="btn btn-primary" id="btn-start-quiz">开始答题</button>
+                    <button class="btn btn-secondary" id="btn-clear-data" style="margin-left: 12px;">清除数据</button>
+                </div>
+
+                <div class="wrong-list" id="wrong-list" style="display: none;">
+                    <h3>错题本</h3>
+                    <div id="wrong-items"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const categories = [
+            { id: '1', name: '数据结构', description: '数组、链表、栈、队列、树、图等数据结构知识', icon: '📚' },
+            { id: '2', name: '算法', description: '排序、查找、动态规划、贪心算法等', icon: '🧮' },
+            { id: '3', name: '操作系统', description: '进程管理、内存管理、文件系统等', icon: '💾' },
+            { id: '4', name: '计算机网络', description: 'TCP/IP、HTTP、网络协议等', icon: '🌐' },
+            { id: '5', name: '数据库', description: 'SQL、关系型数据库、NoSQL等', icon: '🗄️' },
+            { id: '6', name: '编程语言', description: 'Python、Java、C++等编程语言基础', icon: '💻' },
+            { id: '7', name: '软件工程', description: '软件开发流程、设计模式、测试等', icon: '🔧' },
+            { id: '8', name: '计算机组成原理', description: 'CPU、内存、存储、指令系统等', icon: '⚙️' },
+        ];
+
+        const questions = [
+            { id: 'q1', category_id: '1', type: 'single', difficulty: 'easy', content: '下列哪种数据结构具有先进先出（FIFO）的特性？', answer: 'B', analysis: '队列（Queue）是一种先进先出（First In First Out，FIFO）的数据结构。最先插入的元素最先被移除，就像排队一样。', options: [{ label: 'A', content: '栈（Stack）' }, { label: 'B', content: '队列（Queue）' }, { label: 'C', content: '二叉树（Binary Tree）' }, { label: 'D', content: '哈希表（Hash Table）' }] },
+            { id: 'q2', category_id: '1', type: 'single', difficulty: 'easy', content: '在一个长度为n的顺序表中，删除第i个元素需要移动多少个元素？', answer: 'C', analysis: '删除第i个元素后，第i+1到第n个元素都需要向前移动一位，共需要移动n-i个元素。', options: [{ label: 'A', content: 'n' }, { label: 'B', content: 'n-i+1' }, { label: 'C', content: 'n-i' }, { label: 'D', content: 'i' }] },
+            { id: 'q3', category_id: '2', type: 'single', difficulty: 'medium', content: '快速排序算法的平均时间复杂度是多少？', answer: 'B', analysis: '快速排序的平均时间复杂度为O(n log n)，最坏情况下为O(n²)，但在实际应用中表现优秀。', options: [{ label: 'A', content: 'O(n)' }, { label: 'B', content: 'O(n log n)' }, { label: 'C', content: 'O(n²)' }, { label: 'D', content: 'O(log n)' }] },
+            { id: 'q4', category_id: '2', type: 'single', difficulty: 'hard', content: '动态规划和贪心算法的主要区别是什么？', answer: 'A', analysis: '动态规划考虑所有可能的解并选择最优解，而贪心算法在每一步都选择当前最优的选项，不考虑全局最优。动态规划适用于具有最优子结构和重叠子问题的问题。', options: [{ label: 'A', content: '动态规划考虑全局最优，贪心算法只考虑局部最优' }, { label: 'B', content: '贪心算法效率更高' }, { label: 'C', content: '动态规划只能解决特定问题' }, { label: 'D', content: '两者没有本质区别' }] },
+            { id: 'q5', category_id: '3', type: 'single', difficulty: 'medium', content: '进程和线程的主要区别是什么？', answer: 'C', analysis: '进程是资源分配的基本单位，而线程是CPU调度的基本单位。一个进程可以包含多个线程，线程共享进程的资源。', options: [{ label: 'A', content: '进程比线程占用更少资源' }, { label: 'B', content: '线程不能并发执行' }, { label: 'C', content: '进程是资源分配的基本单位，线程是CPU调度的基本单位' }, { label: 'D', content: '两者完全相同' }] },
+            { id: 'q6', category_id: '3', type: 'judge', difficulty: 'easy', content: '死锁的四个必要条件是：互斥、请求与保持、不剥夺、循环等待。', answer: 'A', analysis: '死锁确实需要同时满足这四个条件：互斥条件（资源不能被共享）、请求与保持条件（进程保持已获得的资源并请求新资源）、不剥夺条件（资源不能被强制剥夺）、循环等待条件（形成资源请求循环）。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q7', category_id: '4', type: 'single', difficulty: 'easy', content: 'HTTP协议默认使用的端口号是多少？', answer: 'B', analysis: 'HTTP协议默认使用80端口，HTTPS默认使用443端口。', options: [{ label: 'A', content: '21' }, { label: 'B', content: '80' }, { label: 'C', content: '443' }, { label: 'D', content: '3000' }] },
+            { id: 'q8', category_id: '4', type: 'multiple', difficulty: 'medium', content: 'TCP协议具有以下哪些特性？（多选）', answer: 'AB', analysis: 'TCP是面向连接的、可靠的、基于字节流的传输协议。它提供数据的可靠传输、流量控制和拥塞控制。UDP是无连接的。', options: [{ label: 'A', content: '面向连接' }, { label: 'B', content: '可靠传输' }, { label: 'C', content: '无连接' }, { label: 'D', content: '速度比UDP快' }] },
+            { id: 'q9', category_id: '5', type: 'single', difficulty: 'easy', content: '以下哪个SQL语句用于查询数据？', answer: 'A', analysis: 'SELECT语句用于从数据库表中查询数据。INSERT用于插入数据，UPDATE用于更新数据，DELETE用于删除数据。', options: [{ label: 'A', content: 'SELECT' }, { label: 'B', content: 'INSERT' }, { label: 'C', content: 'UPDATE' }, { label: 'D', content: 'DELETE' }] },
+            { id: 'q10', category_id: '5', type: 'single', difficulty: 'medium', content: '以下哪个不是数据库约束？', answer: 'D', analysis: '索引是一种数据结构，用于加快查询速度，不属于约束。主键约束、外键约束和唯一约束都是常见的数据库约束。', options: [{ label: 'A', content: '主键约束' }, { label: 'B', content: '外键约束' }, { label: 'C', content: '唯一约束' }, { label: 'D', content: '索引' }] },
+            { id: 'q11', category_id: '6', type: 'single', difficulty: 'easy', content: 'Python中定义函数使用哪个关键字？', answer: 'C', analysis: '在Python中，使用def关键字定义函数。class用于定义类，import用于导入模块，return用于返回函数值。', options: [{ label: 'A', content: 'class' }, { label: 'B', content: 'import' }, { label: 'C', content: 'def' }, { label: 'D', content: 'return' }] },
+            { id: 'q12', category_id: '7', type: 'single', difficulty: 'medium', content: '以下哪个设计模式属于创建型模式？', answer: 'A', analysis: '单例模式（Singleton）是一种创建型设计模式，确保一个类只有一个实例。观察者模式是行为型模式，适配器模式和装饰器模式是结构型模式。', options: [{ label: 'A', content: '单例模式' }, { label: 'B', content: '观察者模式' }, { label: 'C', content: '适配器模式' }, { label: 'D', content: '装饰器模式' }] },
+            { id: 'q13', category_id: '4', type: 'single', difficulty: 'easy', content: 'OSI七层模型从下到上依次是？', answer: 'A', analysis: 'OSI七层模型从底层到上层依次为：物理层→数据链路层→网络层→传输层→会话层→表示层→应用层。', options: [{ label: 'A', content: '物理层、数据链路层、网络层、传输层、会话层、表示层、应用层' }, { label: 'B', content: '应用层、表示层、会话层、传输层、网络层、数据链路层、物理层' }, { label: 'C', content: '物理层、网络层、数据链路层、传输层、会话层、表示层、应用层' }, { label: 'D', content: '应用层、会话层、表示层、传输层、网络层、数据链路层、物理层' }] },
+            { id: 'q14', category_id: '4', type: 'single', difficulty: 'easy', content: 'IPv4地址由多少位组成？', answer: 'B', analysis: 'IPv4地址由32位二进制数组成，通常表示为点分十进制形式（如192.168.1.1）。', options: [{ label: 'A', content: '16位' }, { label: 'B', content: '32位' }, { label: 'C', content: '64位' }, { label: 'D', content: '128位' }] },
+            { id: 'q15', category_id: '4', type: 'single', difficulty: 'medium', content: 'TCP三次握手的目的是？', answer: 'B', analysis: 'TCP三次握手是为了建立可靠的连接，确保双方都具备发送和接收数据的能力，同步序列号。', options: [{ label: 'A', content: '加密数据传输' }, { label: 'B', content: '建立可靠连接' }, { label: 'C', content: '验证用户身份' }, { label: 'D', content: '压缩数据' }] },
+            { id: 'q16', category_id: '4', type: 'single', difficulty: 'easy', content: 'HTTPS协议默认使用的端口号是？', answer: 'B', analysis: 'HTTPS默认使用443端口，HTTP默认使用80端口。', options: [{ label: 'A', content: '80' }, { label: 'B', content: '443' }, { label: 'C', content: '21' }, { label: 'D', content: '22' }] },
+            { id: 'q17', category_id: '4', type: 'single', difficulty: 'medium', content: 'DNS的全称是？', answer: 'A', analysis: 'DNS（Domain Name System）是域名系统，负责将域名解析为IP地址。', options: [{ label: 'A', content: 'Domain Name System' }, { label: 'B', content: 'Dynamic Name Server' }, { label: 'C', content: 'Distributed Network System' }, { label: 'D', content: 'Digital Network Service' }] },
+            { id: 'q18', category_id: '4', type: 'single', difficulty: 'medium', content: '路由器工作在OSI模型的哪一层？', answer: 'C', analysis: '路由器工作在网络层，负责根据IP地址进行数据包的路由和转发。', options: [{ label: 'A', content: '物理层' }, { label: 'B', content: '数据链路层' }, { label: 'C', content: '网络层' }, { label: 'D', content: '传输层' }] },
+            { id: 'q19', category_id: '4', type: 'judge', difficulty: 'easy', content: 'HTTP协议是无状态的。', answer: 'A', analysis: 'HTTP协议本身是无状态的，即服务器不会记住之前的请求。为了保持状态，通常使用Cookie或Session机制。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q20', category_id: '4', type: 'judge', difficulty: 'easy', content: 'TCP协议是面向连接的可靠传输协议。', answer: 'A', analysis: 'TCP是面向连接的、可靠的传输协议，提供数据的有序、可靠传输，包括确认和重传、流量控制、拥塞控制等机制。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q21', category_id: '4', type: 'multiple', difficulty: 'medium', content: '以下哪些是常见的HTTP请求方法？（多选）', answer: 'ABCD', analysis: '常见的HTTP请求方法包括GET（获取资源）、POST（提交数据）、PUT（更新资源）、DELETE（删除资源）等。', options: [{ label: 'A', content: 'GET' }, { label: 'B', content: 'POST' }, { label: 'C', content: 'PUT' }, { label: 'D', content: 'DELETE' }] },
+            { id: 'q22', category_id: '4', type: 'single', difficulty: 'hard', content: 'TCP三次握手过程中，第二次握手时服务器发送的报文包含哪些标志位？', answer: 'A', analysis: '第二次握手时，服务器发送SYN+ACK报文，表示同意建立连接并确认收到客户端的请求。', options: [{ label: 'A', content: 'SYN和ACK' }, { label: 'B', content: '仅SYN' }, { label: 'C', content: '仅ACK' }, { label: 'D', content: 'FIN和ACK' }] },
+            { id: 'q23', category_id: '4', type: 'single', difficulty: 'easy', content: '以下哪个IP地址属于私有地址？', answer: 'D', analysis: '私有IP地址范围包括：10.0.0.0-10.255.255.255、172.16.0.0-172.31.255.255、192.168.0.0-192.168.255.255。', options: [{ label: 'A', content: '172.16.0.1' }, { label: 'B', content: '192.168.1.1' }, { label: 'C', content: '10.0.0.1' }, { label: 'D', content: '以上都是' }] },
+            { id: 'q24', category_id: '4', type: 'single', difficulty: 'medium', content: 'HTTP状态码404表示？', answer: 'B', analysis: 'HTTP状态码404表示请求的资源不存在。', options: [{ label: 'A', content: '请求成功' }, { label: 'B', content: '未找到资源' }, { label: 'C', content: '服务器错误' }, { label: 'D', content: '权限不足' }] },
+            { id: 'q25', category_id: '4', type: 'single', difficulty: 'easy', content: 'FTP协议默认使用的端口号是？', answer: 'A', analysis: 'FTP（文件传输协议）默认使用21端口。', options: [{ label: 'A', content: '21' }, { label: 'B', content: '22' }, { label: 'C', content: '25' }, { label: 'D', content: '80' }] },
+            { id: 'q26', category_id: '4', type: 'judge', difficulty: 'medium', content: 'DNS解析只能将域名转换为IP地址。', answer: 'B', analysis: 'DNS不仅可以进行正向解析（域名→IP），还可以进行反向解析（IP→域名），以及解析其他类型的记录（如MX记录、CNAME记录等）。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q27', category_id: '4', type: 'multiple', difficulty: 'hard', content: '以下哪些是TCP协议的可靠性机制？（多选）', answer: 'ABC', analysis: 'TCP的可靠性机制包括确认和重传、流量控制（滑动窗口）、拥塞控制等。广播是UDP的特性，不属于TCP。', options: [{ label: 'A', content: '确认和重传' }, { label: 'B', content: '流量控制' }, { label: 'C', content: '拥塞控制' }, { label: 'D', content: '广播' }] },
+            { id: 'q28', category_id: '4', type: 'single', difficulty: 'easy', content: 'OSI模型最底层是哪一层？', answer: 'B', analysis: 'OSI七层模型从下到上依次是：物理层、数据链路层、网络层、传输层、会话层、表示层、应用层。', options: [{ label: 'A', content: '数据链路层' }, { label: 'B', content: '物理层' }, { label: 'C', content: '网络层' }, { label: 'D', content: '应用层' }] },
+            { id: 'q29', category_id: '4', type: 'single', difficulty: 'easy', content: 'OSI模型最顶层是哪一层？', answer: 'C', analysis: 'OSI七层模型最顶层是应用层，为应用程序提供网络服务。', options: [{ label: 'A', content: '表示层' }, { label: 'B', content: '会话层' }, { label: 'C', content: '应用层' }, { label: 'D', content: '传输层' }] },
+            { id: 'q30', category_id: '4', type: 'judge', difficulty: 'easy', content: 'OSI七层模型从上到下依次是：应用层、表示层、会话层、传输层、网络层、数据链路层、物理层。', answer: 'A', analysis: '这是OSI七层模型的正确顺序。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q31', category_id: '4', type: 'single', difficulty: 'easy', content: 'TCP/IP协议栈分为几层？', answer: 'A', analysis: 'TCP/IP协议栈分为四层：网络接口层、网络层、传输层、应用层。', options: [{ label: 'A', content: '4层' }, { label: 'B', content: '5层' }, { label: 'C', content: '6层' }, { label: 'D', content: '7层' }] },
+            { id: 'q32', category_id: '4', type: 'judge', difficulty: 'easy', content: 'UDP协议速度比TCP快。', answer: 'A', analysis: 'UDP不需要建立连接，速度更快。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q33', category_id: '4', type: 'judge', difficulty: 'easy', content: 'HTTPS比HTTP更安全。', answer: 'A', analysis: 'HTTPS使用SSL/TLS加密数据传输，比HTTP更安全。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q34', category_id: '4', type: 'single', difficulty: 'easy', content: 'IPv6地址由多少位组成？', answer: 'C', analysis: 'IPv6地址由128位二进制数组成。', options: [{ label: 'A', content: '32位' }, { label: 'B', content: '64位' }, { label: 'C', content: '128位' }, { label: 'D', content: '256位' }] },
+            { id: 'q35', category_id: '4', type: 'judge', difficulty: 'easy', content: '私有IP地址可以在互联网上直接使用。', answer: 'B', analysis: '私有IP地址只能在局域网内使用，不能在互联网上直接使用。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q36', category_id: '4', type: 'judge', difficulty: 'easy', content: 'IPv6地址比IPv4地址更多。', answer: 'A', analysis: 'IPv6提供了更多的地址空间。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q37', category_id: '4', type: 'single', difficulty: 'easy', content: 'DNS的主要作用是？', answer: 'B', analysis: 'DNS负责将域名解析为IP地址。', options: [{ label: 'A', content: '加密数据传输' }, { label: 'B', content: '将域名转换为IP地址' }, { label: 'C', content: '路由选择' }, { label: 'D', content: '数据压缩' }] },
+            { id: 'q38', category_id: '4', type: 'judge', difficulty: 'easy', content: 'DNS解析是将IP地址转换为域名。', answer: 'B', analysis: 'DNS解析是将域名转换为IP地址。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q39', category_id: '4', type: 'single', difficulty: 'easy', content: '交换机工作在OSI模型的哪一层？', answer: 'B', analysis: '交换机工作在数据链路层。', options: [{ label: 'A', content: '物理层' }, { label: 'B', content: '数据链路层' }, { label: 'C', content: '网络层' }, { label: 'D', content: '传输层' }] },
+            { id: 'q40', category_id: '4', type: 'judge', difficulty: 'easy', content: '交换机和集线器的功能完全相同。', answer: 'B', analysis: '交换机比集线器更智能，可以隔离冲突域。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q41', category_id: '4', type: 'single', difficulty: 'easy', content: '防火墙的主要作用是？', answer: 'B', analysis: '防火墙用于保护网络安全，阻止非法访问。', options: [{ label: 'A', content: '加速数据传输' }, { label: 'B', content: '保护网络安全' }, { label: 'C', content: '存储数据' }, { label: 'D', content: '路由选择' }] },
+            { id: 'q42', category_id: '4', type: 'judge', difficulty: 'easy', content: '加密可以保护数据的机密性。', answer: 'A', analysis: '加密可以防止数据被非法窃取和阅读。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q43', category_id: '4', type: 'single', difficulty: 'easy', content: '端口号范围是多少？', answer: 'B', analysis: 'TCP/UDP端口号范围是0-65535。', options: [{ label: 'A', content: '0-1023' }, { label: 'B', content: '0-65535' }, { label: 'C', content: '1-1000' }, { label: 'D', content: '1024-49151' }] },
+            { id: 'q44', category_id: '4', type: 'judge', difficulty: 'easy', content: 'HTTP和HTTPS使用相同的端口号。', answer: 'B', analysis: 'HTTP使用80端口，HTTPS使用443端口。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q45', category_id: '4', type: 'single', difficulty: 'easy', content: '以下哪个设备是物理层设备？', answer: 'C', analysis: '集线器是物理层设备。', options: [{ label: 'A', content: '交换机' }, { label: 'B', content: '路由器' }, { label: 'C', content: '集线器' }, { label: 'D', content: '网桥' }] },
+            { id: 'q46', category_id: '4', type: 'single', difficulty: 'easy', content: '以下哪个设备用于连接计算机和网络？', answer: 'A', analysis: '网卡是计算机连接网络的硬件设备。', options: [{ label: 'A', content: '网卡' }, { label: 'B', content: '交换机' }, { label: 'C', content: '路由器' }, { label: 'D', content: '调制解调器' }] },
+            { id: 'q47', category_id: '4', type: 'single', difficulty: 'easy', content: '以下哪个设备可以放大电信号？', answer: 'C', analysis: '中继器用于放大电信号，延长传输距离。', options: [{ label: 'A', content: '交换机' }, { label: 'B', content: '路由器' }, { label: 'C', content: '中继器' }, { label: 'D', content: '网关' }] },
+            { id: 'q48', category_id: '4', type: 'judge', difficulty: 'easy', content: '网卡的MAC地址是全球唯一的。', answer: 'A', analysis: 'MAC地址由IEEE分配，全球唯一。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q49', category_id: '4', type: 'single', difficulty: 'easy', content: '以下哪个协议负责电子邮件的发送？', answer: 'A', analysis: 'SMTP用于发送邮件。', options: [{ label: 'A', content: 'SMTP' }, { label: 'B', content: 'POP3' }, { label: 'C', content: 'IMAP' }, { label: 'D', content: 'FTP' }] },
+            { id: 'q50', category_id: '4', type: 'single', difficulty: 'easy', content: '以下哪个不是TCP的特性？', answer: 'C', analysis: '无连接是UDP的特性。', options: [{ label: 'A', content: '面向连接' }, { label: 'B', content: '可靠传输' }, { label: 'C', content: '无连接' }, { label: 'D', content: '流量控制' }] },
+            { id: 'q51', category_id: '4', type: 'judge', difficulty: 'easy', content: 'VPN可以在公共网络上建立安全的私有连接。', answer: 'A', analysis: 'VPN通过加密和隧道技术建立安全连接。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q52', category_id: '4', type: 'judge', difficulty: 'easy', content: 'CDN可以加速静态资源的访问。', answer: 'A', analysis: 'CDN通过在全球部署节点加速资源访问。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q53', category_id: '4', type: 'single', difficulty: 'easy', content: '在寄快递的比喻中，"收件人地址"对应网络中的什么？', answer: 'A', analysis: '收件人地址就像IP地址，用来唯一标识网络中的目的地。', options: [{ label: 'A', content: 'IP地址' }, { label: 'B', content: '端口号' }, { label: 'C', content: '域名' }, { label: 'D', content: '协议' }] },
+            { id: 'q54', category_id: '4', type: 'single', difficulty: 'easy', content: '在寄快递的比喻中，"快递公司"对应网络中的什么？', answer: 'B', analysis: '路由器就像快递公司，负责将数据包从一个地方转发到另一个地方。', options: [{ label: 'A', content: '网卡' }, { label: 'B', content: '路由器' }, { label: 'C', content: '交换机' }, { label: 'D', content: '防火墙' }] },
+            { id: 'q55', category_id: '4', type: 'single', difficulty: 'easy', content: '在寄快递的比喻中，"包裹"对应网络中的什么？', answer: 'C', analysis: '数据包就像包裹，包含要传输的数据和目的地信息。', options: [{ label: 'A', content: '比特' }, { label: 'B', content: '帧' }, { label: 'C', content: '数据包' }, { label: 'D', content: '协议' }] },
+            { id: 'q56', category_id: '4', type: 'judge', difficulty: 'easy', content: '在寄快递的比喻中，"填写快递单"相当于封装数据包。', answer: 'A', analysis: '填写快递单就像封装数据包，添加目的地、来源等信息。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q57', category_id: '4', type: 'single', difficulty: 'easy', content: 'IP地址的作用是什么？', answer: 'A', analysis: 'IP地址用于唯一标识网络中的设备。', options: [{ label: 'A', content: '标识网络中的设备' }, { label: 'B', content: '加密数据传输' }, { label: 'C', content: '压缩数据' }, { label: 'D', content: '存储数据' }] },
+            { id: 'q58', category_id: '4', type: 'single', difficulty: 'easy', content: '公网IP地址可以在哪里使用？', answer: 'B', analysis: '公网IP地址可以在互联网上直接访问。', options: [{ label: 'A', content: '只能在局域网内使用' }, { label: 'B', content: '可以在互联网上使用' }, { label: 'C', content: '只能在公司内部使用' }, { label: 'D', content: '不能使用' }] },
+            { id: 'q59', category_id: '4', type: 'single', difficulty: 'easy', content: '局域网的特点是什么？', answer: 'C', analysis: '局域网（LAN）覆盖范围小，通常在一个建筑物或校园内。', options: [{ label: 'A', content: '覆盖范围广' }, { label: 'B', content: '连接全球' }, { label: 'C', content: '覆盖范围小，如家庭或办公室' }, { label: 'D', content: '需要公网IP' }] },
+            { id: 'q60', category_id: '4', type: 'judge', difficulty: 'easy', content: '私有IP地址可以在互联网上直接访问。', answer: 'B', analysis: '私有IP地址只能在局域网内使用。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q61', category_id: '4', type: 'single', difficulty: 'easy', content: '端口的作用是什么？', answer: 'B', analysis: '端口用于标识设备上运行的应用程序或服务。', options: [{ label: 'A', content: '标识网络中的设备' }, { label: 'B', content: '标识设备上的应用程序' }, { label: 'C', content: '加密数据' }, { label: 'D', content: '路由选择' }] },
+            { id: 'q62', category_id: '4', type: 'single', difficulty: 'easy', content: 'SSH协议默认使用哪个端口？', answer: 'B', analysis: 'SSH默认使用22端口。', options: [{ label: 'A', content: '21' }, { label: 'B', content: '22' }, { label: 'C', content: '25' }, { label: 'D', content: '443' }] },
+            { id: 'q63', category_id: '4', type: 'judge', difficulty: 'easy', content: '不同应用程序可以使用相同的端口号。', answer: 'B', analysis: '同一设备上，每个端口号只能被一个应用程序使用。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q64', category_id: '4', type: 'single', difficulty: 'easy', content: '协议的作用是什么？', answer: 'A', analysis: '协议是数据传输的规则和标准。', options: [{ label: 'A', content: '规定数据传输的规则' }, { label: 'B', content: '加密数据' }, { label: 'C', content: '压缩数据' }, { label: 'D', content: '存储数据' }] },
+            { id: 'q65', category_id: '4', type: 'single', difficulty: 'easy', content: 'UDP协议的特点是什么？', answer: 'C', analysis: 'UDP是无连接的、速度快但不可靠的传输协议。', options: [{ label: 'A', content: '面向连接' }, { label: 'B', content: '可靠' }, { label: 'C', content: '无连接、速度快' }, { label: 'D', content: '数据有序' }] },
+            { id: 'q66', category_id: '4', type: 'judge', difficulty: 'easy', content: 'TCP协议比UDP协议更可靠。', answer: 'A', analysis: 'TCP提供可靠的数据传输，包括确认和重传机制。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q67', category_id: '4', type: 'single', difficulty: 'easy', content: '在浏览器中输入网址后，第一步发生的是什么？', answer: 'B', analysis: '首先需要进行DNS解析，将域名转换为IP地址。', options: [{ label: 'A', content: '发送HTTP请求' }, { label: 'B', content: 'DNS解析' }, { label: 'C', content: 'TCP连接' }, { label: 'D', content: '服务器响应' }] },
+            { id: 'q68', category_id: '4', type: 'single', difficulty: 'easy', content: 'DNS解析完成后，下一步是什么？', answer: 'B', analysis: 'DNS解析完成后，需要建立TCP连接。', options: [{ label: 'A', content: '发送HTTP请求' }, { label: 'B', content: 'TCP三次握手建立连接' }, { label: 'C', content: '服务器响应' }, { label: 'D', content: '关闭连接' }] },
+            { id: 'q69', category_id: '4', type: 'judge', difficulty: 'easy', content: '完整的上网流程包括：DNS解析→TCP连接→HTTP请求→服务器响应→显示网页。', answer: 'A', analysis: '这是一次完整上网的基本流程。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q70', category_id: '4', type: 'single', difficulty: 'easy', content: 'ping命令的作用是什么？', answer: 'B', analysis: 'ping命令用于测试网络连通性。', options: [{ label: 'A', content: '发送邮件' }, { label: 'B', content: '测试网络连通性' }, { label: 'C', content: '传输文件' }, { label: 'D', content: '远程登录' }] },
+            { id: 'q71', category_id: '4', type: 'single', difficulty: 'easy', content: 'telnet命令的作用是什么？', answer: 'B', analysis: 'telnet命令用于远程登录到服务器。', options: [{ label: 'A', content: '测试网络连通性' }, { label: 'B', content: '远程登录到服务器' }, { label: 'C', content: '传输文件' }, { label: 'D', content: '解析域名' }] },
+            { id: 'q72', category_id: '4', type: 'single', difficulty: 'easy', content: 'tracert命令的作用是什么？', answer: 'B', analysis: 'tracert命令用于追踪数据包从源到目的地的路由路径。', options: [{ label: 'A', content: '测试网络连通性' }, { label: 'B', content: '追踪数据包的路由路径' }, { label: 'C', content: '传输文件' }, { label: 'D', content: '远程登录' }] },
+            { id: 'q73', category_id: '4', type: 'single', difficulty: 'easy', content: 'curl命令的作用是什么？', answer: 'B', analysis: 'curl命令用于发送HTTP请求并获取响应。', options: [{ label: 'A', content: '测试网络连通性' }, { label: 'B', content: '发送HTTP请求并获取响应' }, { label: 'C', content: '传输文件' }, { label: 'D', content: '远程登录' }] },
+            { id: 'q74', category_id: '4', type: 'judge', difficulty: 'easy', content: 'ping命令可以测试任何端口。', answer: 'B', analysis: 'ping命令不测试端口，只测试网络连通性。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q75', category_id: '4', type: 'judge', difficulty: 'easy', content: 'tracert命令可以显示数据包经过的每一个路由器。', answer: 'A', analysis: 'tracert可以显示路由路径上的每一跳。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q76', category_id: '4', type: 'single', difficulty: 'easy', content: '以下哪个设备可以连接多个网络？', answer: 'C', analysis: '路由器可以连接不同的网络。', options: [{ label: 'A', content: '集线器' }, { label: 'B', content: '交换机' }, { label: 'C', content: '路由器' }, { label: 'D', content: '网桥' }] },
+            { id: 'q77', category_id: '4', type: 'single', difficulty: 'easy', content: '以下哪个是正确的上网顺序？', answer: 'B', analysis: '正确顺序是DNS解析→TCP连接→HTTP请求。', options: [{ label: 'A', content: 'HTTP请求→DNS解析→TCP连接' }, { label: 'B', content: 'DNS解析→TCP连接→HTTP请求' }, { label: 'C', content: 'TCP连接→DNS解析→HTTP请求' }, { label: 'D', content: 'DNS解析→HTTP请求→TCP连接' }] },
+            { id: 'q78', category_id: '4', type: 'judge', difficulty: 'easy', content: '路由器工作在网络层。', answer: 'A', analysis: '路由器工作在OSI模型的网络层。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q79', category_id: '4', type: 'single', difficulty: 'easy', content: 'ping命令使用的协议是什么？', answer: 'C', analysis: 'ping命令使用ICMP协议。', options: [{ label: 'A', content: 'TCP' }, { label: 'B', content: 'UDP' }, { label: 'C', content: 'ICMP' }, { label: 'D', content: 'HTTP' }] },
+            { id: 'q80', category_id: '4', type: 'single', difficulty: 'easy', content: '以下哪个命令可以测试特定端口是否开放？', answer: 'B', analysis: 'telnet可以测试特定端口是否开放。', options: [{ label: 'A', content: 'ping' }, { label: 'B', content: 'telnet' }, { label: 'C', content: 'tracert' }, { label: 'D', content: 'curl' }] },
+            { id: 'q81', category_id: '4', type: 'judge', difficulty: 'easy', content: 'curl命令只能发送GET请求。', answer: 'B', analysis: 'curl可以发送多种HTTP请求，包括GET、POST等。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q82', category_id: '4', type: 'single', difficulty: 'easy', content: 'HTTP协议是哪种类型的协议？', answer: 'C', analysis: 'HTTP是应用层协议。', options: [{ label: 'A', content: '传输层协议' }, { label: 'B', content: '网络层协议' }, { label: 'C', content: '应用层协议' }, { label: 'D', content: '数据链路层协议' }] },
+            { id: 'q83', category_id: '4', type: 'single', difficulty: 'easy', content: 'HTTPS比HTTP多了什么？', answer: 'B', analysis: 'HTTPS在HTTP基础上增加了SSL/TLS加密。', options: [{ label: 'A', content: '更快的速度' }, { label: 'B', content: '数据加密' }, { label: 'C', content: '更大的文件传输' }, { label: 'D', content: '更多的端口' }] },
+            { id: 'q84', category_id: '4', type: 'judge', difficulty: 'easy', content: 'HTTPS比HTTP更安全。', answer: 'A', analysis: 'HTTPS使用加密传输数据。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q85', category_id: '4', type: 'single', difficulty: 'easy', content: '服务器收到HTTP请求后，会做什么？', answer: 'B', analysis: '服务器处理请求后返回响应数据。', options: [{ label: 'A', content: '关闭连接' }, { label: 'B', content: '返回响应数据' }, { label: 'C', content: '发送DNS请求' }, { label: 'D', content: '建立TCP连接' }] },
+            { id: 'q86', category_id: '4', type: 'judge', difficulty: 'easy', content: '每次访问网页都需要重新进行DNS解析。', answer: 'B', analysis: 'DNS解析结果会被缓存，不需要每次都重新解析。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q87', category_id: '4', type: 'judge', difficulty: 'easy', content: 'TCP连接建立需要三次握手。', answer: 'A', analysis: 'TCP使用三次握手建立可靠连接。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q88', category_id: '4', type: 'judge', difficulty: 'easy', content: 'telnet命令默认使用23端口。', answer: 'A', analysis: 'telnet默认使用23端口。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q89', category_id: '4', type: 'judge', difficulty: 'easy', content: 'HTTP状态码200表示请求成功。', answer: 'A', analysis: 'HTTP状态码200表示请求成功。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q90', category_id: '4', type: 'single', difficulty: 'easy', content: '以下哪个协议是可靠的？', answer: 'A', analysis: 'TCP是可靠的传输协议。', options: [{ label: 'A', content: 'TCP' }, { label: 'B', content: 'UDP' }, { label: 'C', content: 'ICMP' }, { label: 'D', content: 'DNS' }] },
+            { id: 'q91', category_id: '4', type: 'single', difficulty: 'easy', content: '以下哪个设备可以隔离冲突域？', answer: 'B', analysis: '交换机可以隔离冲突域，提高网络性能。', options: [{ label: 'A', content: '集线器' }, { label: 'B', content: '交换机' }, { label: 'C', content: '中继器' }, { label: 'D', content: '网卡' }] },
+            { id: 'q92', category_id: '4', type: 'judge', difficulty: 'easy', content: 'TCP协议需要建立连接。', answer: 'A', analysis: 'TCP是面向连接的协议，需要三次握手建立连接。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q93', category_id: '4', type: 'single', difficulty: 'easy', content: '以下哪个不是常见的网络协议？', answer: 'D', analysis: 'HTML是标记语言，不是网络协议。', options: [{ label: 'A', content: 'TCP' }, { label: 'B', content: 'UDP' }, { label: 'C', content: 'HTTP' }, { label: 'D', content: 'HTML' }] },
+            { id: 'q94', category_id: '4', type: 'judge', difficulty: 'easy', content: 'MAC地址由48位二进制数组成。', answer: 'A', analysis: 'MAC地址通常表示为12个十六进制字符，共48位。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q95', category_id: '4', type: 'single', difficulty: 'easy', content: '以下哪个是网络层协议？', answer: 'B', analysis: 'IP是网络层协议，负责数据包的路由和转发。', options: [{ label: 'A', content: 'TCP' }, { label: 'B', content: 'IP' }, { label: 'C', content: 'HTTP' }, { label: 'D', content: 'DNS' }] },
+            { id: 'q96', category_id: '4', type: 'judge', difficulty: 'easy', content: 'HTTP状态码500表示服务器内部错误。', answer: 'A', analysis: 'HTTP状态码500表示服务器内部错误。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q97', category_id: '4', type: 'single', difficulty: 'easy', content: '以下哪个命令可以查看路由表？', answer: 'C', analysis: 'route命令用于查看和管理路由表。', options: [{ label: 'A', content: 'ping' }, { label: 'B', content: 'telnet' }, { label: 'C', content: 'route' }, { label: 'D', content: 'curl' }] },
+            { id: 'q98', category_id: '4', type: 'judge', difficulty: 'easy', content: '路由器可以连接不同类型的网络。', answer: 'A', analysis: '路由器可以连接不同类型的网络，如LAN和WAN。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q99', category_id: '4', type: 'single', difficulty: 'easy', content: '以下哪个是传输层协议？', answer: 'A', analysis: 'TCP和UDP都是传输层协议。', options: [{ label: 'A', content: 'TCP' }, { label: 'B', content: 'IP' }, { label: 'C', content: 'HTTP' }, { label: 'D', content: 'DNS' }] },
+            { id: 'q100', category_id: '4', type: 'judge', difficulty: 'easy', content: 'UDP协议不需要确认收到数据。', answer: 'A', analysis: 'UDP是无连接的，不提供确认机制。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q101', category_id: '4', type: 'single', difficulty: 'easy', content: 'HTTP请求中，哪个方法用于更新资源？', answer: 'C', analysis: 'PUT方法用于更新资源。', options: [{ label: 'A', content: 'GET' }, { label: 'B', content: 'POST' }, { label: 'C', content: 'PUT' }, { label: 'D', content: 'DELETE' }] },
+            { id: 'q102', category_id: '4', type: 'judge', difficulty: 'easy', content: 'TCP连接关闭需要四次挥手。', answer: 'A', analysis: 'TCP连接关闭需要四次挥手。', options: [{ label: 'A', content: '正确' }, { label: 'B', content: '错误' }] },
+            { id: 'q103', category_id: '4', type: 'single', difficulty: 'easy', content: '在寄快递的比喻中，"快递单号"对应网络中的什么？', answer: 'C', analysis: '序列号就像快递单号，用来跟踪和确认数据包是否完整到达。', options: [{ label: 'A', content: 'MAC地址' }, { label: 'B', content: 'IP地址' }, { label: 'C', content: '序列号' }, { label: 'D', content: '端口号' }] },
+            { id: 'q104', category_id: '4', type: 'single', difficulty: 'easy', content: '路由器的主要作用是什么？', answer: 'B', analysis: '路由器用于连接不同的网络，并根据IP地址转发数据包。', options: [{ label: 'A', content: '放大电信号' }, { label: 'B', content: '连接不同网络并转发数据包' }, { label: 'C', content: '存储数据' }, { label: 'D', content: '加密数据' }] },
+            { id: 'q105', category_id: '4', type: 'single', difficulty: 'easy', content: '以下哪个IP地址属于私有地址？', answer: 'B', analysis: '192.168.x.x是私有IP地址范围。', options: [{ label: 'A', content: '202.103.0.1' }, { label: 'B', content: '192.168.1.1' }, { label: 'C', content: '173.16.0.1' }, { label: 'D', content: '129.168.0.1' }] },
+            { id: 'q106', category_id: '4', type: 'single', difficulty: 'easy', content: 'HTTP协议默认使用哪个端口？', answer: 'C', analysis: 'HTTP默认使用80端口。', options: [{ label: 'A', content: '21' }, { label: 'B', content: '22' }, { label: 'C', content: '80' }, { label: 'D', content: '443' }] },
+            { id: 'q107', category_id: '4', type: 'single', difficulty: 'easy', content: 'HTTPS协议默认使用哪个端口？', answer: 'B', analysis: 'HTTPS默认使用443端口。', options: [{ label: 'A', content: '80' }, { label: 'B', content: '443' }, { label: 'C', content: '21' }, { label: 'D', content: '22' }] },
+            { id: 'q108', category_id: '4', type: 'single', difficulty: 'easy', content: 'FTP协议默认使用哪个端口？', answer: 'A', analysis: 'FTP默认使用21端口。', options: [{ label: 'A', content: '21' }, { label: 'B', content: '22' }, { label: 'C', content: '25' }, { label: 'D', content: '80' }] },
+            { id: 'q109', category_id: '4', type: 'single', difficulty: 'easy', content: '端口号的范围是多少？', answer: 'B', analysis: 'TCP/UDP端口号范围是0-65535。', options: [{ label: 'A', content: '0-1023' }, { label: 'B', content: '0-65535' }, { label: 'C', content: '1-1000' }, { label: 'D', content: '1024-49151' }] },
+            { id: 'q110', category_id: '4', type: 'single', difficulty: 'easy', content: 'DNS的主要作用是什么？', answer: 'B', analysis: 'DNS负责将域名（如www.baidu.com）转换为IP地址。', options: [{ label: 'A', content: '加密数据' }, { label: 'B', content: '将域名转换为IP地址' }, { label: 'C', content: '路由选择' }, { label: 'D', content: '存储数据' }] },
+            { id: 'q111', category_id: '4', type: 'single', difficulty: 'easy', content: '防火墙的主要作用是什么？', answer: 'B', analysis: '防火墙用于保护网络安全。', options: [{ label: 'A', content: '加速数据传输' }, { label: 'B', content: '保护网络安全，阻止非法访问' }, { label: 'C', content: '存储数据' }, { label: 'D', content: '路由选择' }] },
+            { id: 'q112', category_id: '4', type: 'single', difficulty: 'easy', content: 'TCP协议的特点是什么？', answer: 'C', analysis: 'TCP是面向连接的、可靠的传输协议。', options: [{ label: 'A', content: '无连接' }, { label: 'B', content: '不可靠' }, { label: 'C', content: '面向连接、可靠' }, { label: 'D', content: '速度快' }] },
+        ];
+
+        const levels = [
+            { level: 1, name: '新手', min_experience: 0, exp_to_next: 100 },
+            { level: 2, name: '学徒', min_experience: 100, exp_to_next: 200 },
+            { level: 3, name: '学士', min_experience: 300, exp_to_next: 300 },
+            { level: 4, name: '硕士', min_experience: 600, exp_to_next: 400 },
+            { level: 5, name: '博士', min_experience: 1000, exp_to_next: 500 },
+            { level: 6, name: '讲师', min_experience: 1500, exp_to_next: 600 },
+            { level: 7, name: '教授', min_experience: 2100, exp_to_next: 700 },
+            { level: 8, name: '专家', min_experience: 2800, exp_to_next: 800 },
+            { level: 9, name: '大师', min_experience: 3600, exp_to_next: 900 },
+            { level: 10, name: '传奇', min_experience: 4500, exp_to_next: 99999 },
+        ];
+
+        let userData = {
+            totalAnswered: 0,
+            correctCount: 0,
+            wrongCount: 0,
+            experience: 0,
+            wrongQuestions: [],
+            quizHistory: [],
+        };
+
+        let currentQuizQuestions = [];
+        let currentQuestionIndex = 0;
+        let selectedAnswers = [];
+        let isSubmitted = false;
+        let timerInterval = null;
+        let quizTime = 0;
+
+        function loadUserData() {
+            const saved = localStorage.getItem('computerQuizUserData');
+            if (saved) {
+                try {
+                    userData = JSON.parse(saved);
+                } catch (e) {
+                    console.error('Failed to load user data:', e);
+                }
+            }
+            updateStats();
+        }
+
+        function saveUserData() {
+            localStorage.setItem('computerQuizUserData', JSON.stringify(userData));
+        }
+
+        function getLevel() {
+            for (let i = levels.length - 1; i >= 0; i--) {
+                if (userData.experience >= levels[i].min_experience) {
+                    return levels[i];
+                }
+            }
+            return levels[0];
+        }
+
+        function addExperience(amount) {
+            userData.experience += amount;
+            saveUserData();
+            updateStats();
+        }
+
+        function updateStats() {
+            document.getElementById('stat-total').textContent = questions.length;
+            document.getElementById('stat-correct').textContent = userData.correctCount;
+            document.getElementById('stat-wrong').textContent = userData.wrongCount;
+            
+            const accuracy = userData.totalAnswered > 0 
+                ? Math.round((userData.correctCount / userData.totalAnswered) * 100) 
+                : 0;
+            document.getElementById('stat-accuracy').textContent = accuracy + '%';
+
+            const level = getLevel();
+            const nextLevel = levels.find(l => l.level === level.level + 1);
+            const expProgress = nextLevel 
+                ? ((userData.experience - level.min_experience) / (nextLevel.min_experience - level.min_experience)) * 100
+                : 100;
+
+            document.getElementById('level-name').textContent = level.name;
+            document.getElementById('exp-fill').style.width = Math.min(expProgress, 100) + '%';
+            document.getElementById('exp-text').textContent = `${userData.experience} EXP`;
+
+            document.getElementById('result-total').textContent = userData.totalAnswered;
+            document.getElementById('result-correct').textContent = userData.correctCount;
+            document.getElementById('result-wrong').textContent = userData.wrongCount;
+            document.getElementById('result-level').textContent = level.name;
+            document.getElementById('result-exp-fill').style.width = Math.min(expProgress, 100) + '%';
+            document.getElementById('result-exp-text').textContent = `${userData.experience} EXP`;
+        }
+
+        function renderCategories() {
+            const grid = document.getElementById('category-grid');
+            categories.forEach(cat => {
+                const count = questions.filter(q => q.category_id === cat.id).length;
+                const card = document.createElement('div');
+                card.className = 'category-card';
+                card.innerHTML = `
+                    <div class="icon">${cat.icon}</div>
+                    <h3>${cat.name}</h3>
+                    <p>${cat.description}</p>
+                    <div class="count">${count} 题</div>
+                `;
+                card.addEventListener('click', () => {
+                    switchPage('page-questions');
+                    document.getElementById('filter-category').value = cat.id;
+                    renderQuestionList();
+                });
+                grid.appendChild(card);
+            });
+        }
+
+        function renderQuestionList() {
+            const list = document.getElementById('question-list');
+            list.innerHTML = '';
+
+            const category = document.getElementById('filter-category').value;
+            const type = document.getElementById('filter-type').value;
+            const difficulty = document.getElementById('filter-difficulty').value;
+            const search = document.getElementById('search-input').value.toLowerCase();
+
+            const filtered = questions.filter(q => {
+                const matchCategory = category === 'all' || q.category_id === category;
+                const matchType = type === 'all' || q.type === type;
+                const matchDifficulty = difficulty === 'all' || q.difficulty === difficulty;
+                const matchSearch = search === '' || q.content.toLowerCase().includes(search);
+                return matchCategory && matchType && matchDifficulty && matchSearch;
+            });
+
+            filtered.forEach((q, index) => {
+                const cat = categories.find(c => c.id === q.category_id);
+                const item = document.createElement('div');
+                item.className = 'question-item';
+                item.innerHTML = `
+                    <div class="meta">
+                        <span class="tag category">${cat ? cat.name : '未知'}</span>
+                        <span class="tag type-${q.type}">${q.type === 'single' ? '单选题' : q.type === 'multiple' ? '多选题' : '判断题'}</span>
+                        <span class="tag difficulty-${q.difficulty}">${q.difficulty === 'easy' ? '简单' : q.difficulty === 'medium' ? '中等' : '困难'}</span>
+                    </div>
+                    <div class="content">${index + 1}. ${q.content}</div>
+                `;
+                item.addEventListener('click', () => {
+                    startQuiz([q]);
+                });
+                list.appendChild(item);
+            });
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<div class="text-text-secondary text-center py-12">没有找到匹配的题目</div>';
+            }
+        }
+
+        function startQuiz(quizQuestions) {
+            currentQuizQuestions = quizQuestions;
+            currentQuestionIndex = 0;
+            selectedAnswer = '';
+            isSubmitted = false;
+            quizTime = 0;
+            
+            switchPage('page-quiz');
+            updateQuizProgress();
+            renderQuestion();
+            startTimer();
+        }
+
+        function updateQuizProgress() {
+            const progress = ((currentQuestionIndex + 1) / currentQuizQuestions.length) * 100;
+            document.getElementById('quiz-progress-text').textContent = `${currentQuestionIndex + 1}/${currentQuizQuestions.length}`;
+            document.getElementById('quiz-progress-fill').style.width = progress + '%';
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                quizTime++;
+                const mins = Math.floor(quizTime / 60).toString().padStart(2, '0');
+                const secs = (quizTime % 60).toString().padStart(2, '0');
+                document.getElementById('quiz-timer').textContent = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function renderQuestion() {
+            const question = currentQuizQuestions[currentQuestionIndex];
+            if (!question) return;
+
+            const card = document.getElementById('quiz-card');
+            const cat = categories.find(c => c.id === question.category_id);
+
+            let optionsHtml = '';
+            question.options.forEach(opt => {
+                optionsHtml += `
+                    <div class="option" data-label="${opt.label}" onclick="selectOption('${opt.label}')">
+                        <span class="label">${opt.label}</span>
+                        <span>${opt.content}</span>
+                    </div>
+                `;
+            });
+
+            card.innerHTML = `
+                <div class="question-number">
+                    分类：${cat ? cat.name : '未知'} | ${question.type === 'single' ? '单选题' : question.type === 'multiple' ? '多选题' : '判断题'} | ${question.difficulty === 'easy' ? '简单' : question.difficulty === 'medium' ? '中等' : '困难'}
+                </div>
+                <div class="question-content">${currentQuestionIndex + 1}. ${question.content}</div>
+                <div class="options">${optionsHtml}</div>
+                <div class="analysis" id="quiz-analysis">
+                    <div class="analysis-title">解析</div>
+                    <div class="analysis-content">${question.analysis}</div>
+                </div>
+            `;
+
+            selectedAnswers = [];
+            document.getElementById('btn-submit').style.display = 'block';
+            document.getElementById('btn-next').style.display = 'none';
+            document.getElementById('btn-finish').style.display = 'none';
+            document.getElementById('btn-submit').disabled = true;
+            document.getElementById('btn-prev').disabled = currentQuestionIndex === 0;
+        }
+
+        function selectOption(label) {
+            if (isSubmitted) return;
+            
+            const question = currentQuizQuestions[currentQuestionIndex];
+            const selected = document.querySelector(`.option[data-label="${label}"]`);
+            
+            if (question.type === 'multiple') {
+                const index = selectedAnswers.indexOf(label);
+                if (index > -1) {
+                    selectedAnswers.splice(index, 1);
+                    if (selected) selected.classList.remove('selected');
+                } else {
+                    selectedAnswers.push(label);
+                    if (selected) selected.classList.add('selected');
+                }
+            } else {
+                selectedAnswers = [label];
+                const options = document.querySelectorAll('.option');
+                options.forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                if (selected) selected.classList.add('selected');
+            }
+            
+            document.getElementById('btn-submit').disabled = selectedAnswers.length === 0;
+        }
+
+        function submitAnswer() {
+            if (selectedAnswers.length === 0 || isSubmitted) return;
+            
+            isSubmitted = true;
+            const question = currentQuizQuestions[currentQuestionIndex];
+            
+            const sortedSelected = selectedAnswers.sort().join('');
+            const sortedAnswer = question.answer.split('').sort().join('');
+            const isCorrect = sortedSelected === sortedAnswer;
+            
+            userData.totalAnswered++;
+            if (isCorrect) {
+                userData.correctCount++;
+                const exp = question.difficulty === 'easy' ? 10 : question.difficulty === 'medium' ? 20 : 30;
+                addExperience(exp);
+            } else {
+                userData.wrongCount++;
+                if (!userData.wrongQuestions.includes(question.id)) {
+                    userData.wrongQuestions.push(question.id);
+                }
+            }
+            saveUserData();
+
+            const options = document.querySelectorAll('.option');
+            options.forEach(opt => {
+                opt.classList.remove('selected');
+                const label = opt.dataset.label;
+                if (question.answer.includes(label)) {
+                    opt.classList.add('correct');
+                } else if (selectedAnswers.includes(label) && !isCorrect) {
+                    opt.classList.add('wrong');
+                }
+            });
+
+            document.getElementById('quiz-analysis').classList.add('show');
+            document.getElementById('btn-submit').style.display = 'none';
+
+            if (currentQuestionIndex < currentQuizQuestions.length - 1) {
+                document.getElementById('btn-next').style.display = 'block';
+            } else {
+                document.getElementById('btn-finish').style.display = 'block';
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                selectedAnswer = '';
+                isSubmitted = false;
+                updateQuizProgress();
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < currentQuizQuestions.length - 1) {
+                currentQuestionIndex++;
+                selectedAnswer = '';
+                isSubmitted = false;
+                updateQuizProgress();
+                renderQuestion();
+            }
+        }
+
+        function finishQuiz() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            updateStats();
+            renderWrongList();
+            switchPage('page-result');
+        }
+
+        function renderWrongList() {
+            const list = document.getElementById('wrong-items');
+            list.innerHTML = '';
+
+            const wrongQuestionsData = questions.filter(q => userData.wrongQuestions.includes(q.id));
+            
+            if (wrongQuestionsData.length === 0) {
+                document.getElementById('wrong-list').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('wrong-list').style.display = 'block';
+            
+            wrongQuestionsData.forEach(q => {
+                const item = document.createElement('div');
+                item.className = 'wrong-item';
+                item.innerHTML = `
+                    <div class="question">${q.content}</div>
+                    <div class="answer-info">正确答案：${q.answer}</div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function switchPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            const navBtn = document.getElementById('nav-' + pageId.replace('page-', ''));
+            if (navBtn) navBtn.classList.add('active');
+        }
+
+        function clearData() {
+            if (confirm('确定要清除所有数据吗？此操作不可恢复。')) {
+                userData = {
+                    totalAnswered: 0,
+                    correctCount: 0,
+                    wrongCount: 0,
+                    experience: 0,
+                    wrongQuestions: [],
+                    quizHistory: [],
+                };
+                saveUserData();
+                updateStats();
+                renderWrongList();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadUserData();
+            renderCategories();
+
+            const categorySelect = document.getElementById('filter-category');
+            categories.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat.id;
+                option.textContent = cat.name;
+                categorySelect.appendChild(option);
+            });
+
+            document.getElementById('filter-category').addEventListener('change', renderQuestionList);
+            document.getElementById('filter-type').addEventListener('change', renderQuestionList);
+            document.getElementById('filter-difficulty').addEventListener('change', renderQuestionList);
+            document.getElementById('search-input').addEventListener('input', renderQuestionList);
+
+            document.getElementById('btn-prev').addEventListener('click', prevQuestion);
+            document.getElementById('btn-submit').addEventListener('click', submitAnswer);
+            document.getElementById('btn-next').addEventListener('click', nextQuestion);
+            document.getElementById('btn-finish').addEventListener('click', finishQuiz);
+            document.getElementById('btn-start-quiz').addEventListener('click', () => {
+                startQuiz([...questions]);
+            });
+            document.getElementById('btn-clear-data').addEventListener('click', clearData);
+
+            document.getElementById('nav-home').addEventListener('click', () => switchPage('page-home'));
+            document.getElementById('nav-questions').addEventListener('click', () => switchPage('page-questions'));
+            document.getElementById('nav-quiz').addEventListener('click', () => {
+                startQuiz([...questions]);
+            });
+            document.getElementById('nav-result').addEventListener('click', () => {
+                updateStats();
+                renderWrongList();
+                switchPage('page-result');
+            });
+
+            renderQuestionList();
+        });
+    </script>
+</body>
+</html>
